@@ -1,0 +1,61 @@
+name: Postar no YouTube
+
+on:
+  # roda sozinho quando voce sobe uma pasta nova em videos/ (com meta.json)
+  push:
+    branches: [main]
+    paths:
+      - "videos/**/meta.json"
+  # ou pelo botao "Run workflow" na aba Actions
+  workflow_dispatch:
+    inputs:
+      pasta:
+        description: "So esta pasta (ex.: videos/what-happens-when-you-sneeze). Vazio = todas as pendentes"
+        required: false
+        default: ""
+      teste:
+        description: "So testar (nao envia nada)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write   # para gravar o uploaded.json de volta no repositorio
+
+concurrency:
+  group: postar-youtube
+  cancel-in-progress: false
+
+jobs:
+  postar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: pip install google-api-python-client google-auth
+
+      - name: Enviar videos pendentes
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN_EN: ${{ secrets.YT_REFRESH_TOKEN_EN }}
+          YT_REFRESH_TOKEN_PT: ${{ secrets.YT_REFRESH_TOKEN_PT }}
+          ONLY_FOLDER: ${{ github.event.inputs.pasta }}
+          DRY_RUN: ${{ github.event.inputs.teste == 'true' && '1' || '0' }}
+        run: python scripts/upload_youtube.py
+
+      - name: Marcar como enviado
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add videos/*/uploaded.json 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "Marca videos enviados ao YouTube [skip ci]"
+            git push
+          fi

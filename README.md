@@ -1,0 +1,69 @@
+# Postar no YouTube pelo GitHub Actions
+
+Toda vez que você sobe uma pasta nova em `videos/`, o GitHub posta o vídeo no YouTube sozinho: título, descrição, tags, capa e agendamento, tudo lido do `meta.json`. Depois ele grava um `uploaded.json` com o link, para nunca postar o mesmo vídeo duas vezes.
+
+## 1. Google Cloud (uma vez só)
+
+1. Entre em https://console.cloud.google.com e crie um projeto (ex.: `postador-youtube`).
+2. Em **APIs e serviços → Biblioteca**, ative a **YouTube Data API v3**.
+3. Em **Tela de consentimento OAuth**:
+   - Tipo **Externo**, preencha o nome do app e o seu e-mail.
+   - Em **Usuários de teste**, adicione o e-mail da conta dos canais.
+   - Depois clique em **Publicar app** (status "Em produção"). Se ficar em "Teste", o token **expira a cada 7 dias** e o workflow para de funcionar. Não precisa da verificação do Google para uso próprio: na hora do login vai aparecer "app não verificado", e é só clicar em Avançado → continuar.
+4. Em **Credenciais → Criar credenciais → ID do cliente OAuth**, escolha **App para computador** e baixe o JSON (renomeie para `client_secret.json`). **Não suba esse arquivo no GitHub.**
+
+## 2. Gerar o token de cada canal (no seu computador)
+
+```bash
+pip install google-auth-oauthlib
+python scripts/gerar_token.py client_secret.json
+```
+
+O navegador abre: entre com a conta e escolha o canal **What Happens Inside**. Copie o *refresh token* que aparece. Para o Zoom Pixel, rode de novo e escolha o Zoom Pixel.
+
+## 3. Secrets no GitHub
+
+No repositório: **Settings → Secrets and variables → Actions → New repository secret**
+
+| Secret | Valor |
+|---|---|
+| `YT_CLIENT_ID` | o `client_id` do client_secret.json |
+| `YT_CLIENT_SECRET` | o `client_secret` do client_secret.json |
+| `YT_REFRESH_TOKEN_EN` | token do What Happens Inside |
+| `YT_REFRESH_TOKEN_PT` | token do Zoom Pixel (opcional) |
+
+## 4. Postar um vídeo
+
+Crie uma pasta em `videos/` com:
+
+```
+videos/what-happens-when-you-sneeze/
+  video.mp4
+  capa.png      (opcional, até 2 MB, de preferência 1280x720 ou maior)
+  meta.json
+```
+
+Copie o `meta.json` de `videos/_exemplo/` e ajuste:
+
+- `channel`: `"en"` (What Happens Inside) ou `"pt"` (Zoom Pixel)
+- `privacy`: `"public"`, `"unlisted"` ou `"private"`
+- `publish_at`: para agendar, ex.: `"2026-12-16T15:00:00-03:00"` (o vídeo fica privado até essa hora). Use `null` para postar na hora.
+
+Dê commit e push. O workflow roda sozinho e o link aparece no resumo da execução, na aba **Actions**, e no `uploaded.json` da pasta.
+
+Também dá para rodar pelo botão **Actions → Postar no YouTube → Run workflow**, com a opção **"So testar"**, que mostra o que seria postado sem enviar nada.
+
+Pastas que começam com `_` (como `_exemplo`) são ignoradas.
+
+## ⚠️ Auditoria da API (importante)
+
+Enquanto o seu projeto do Google Cloud **não passar na auditoria do YouTube**, todo vídeo enviado pela API fica **travado como privado**, sem direito a recurso. Para pedir a auditoria, preencha o formulário **YouTube API Services – Audit and Quota Extension Form**: https://support.google.com/youtube/contact/yt_api_form
+
+Até a aprovação sair, faça só um teste com um vídeo, para ver se tudo funciona, e continue postando pelo Zapier ou pelo app.
+
+A verificação do canal por telefone (youtube.com/verify) é outra coisa: ela só libera a **capa personalizada**.
+
+## Limites
+
+- A cota grátis é de 10.000 unidades por dia, e cada upload gasta 1.600. Isso dá uns **6 vídeos por dia** no total.
+- O GitHub não aceita arquivos acima de 100 MB. Os Shorts de 40s ficam bem abaixo disso.
