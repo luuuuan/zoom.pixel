@@ -17,6 +17,14 @@ on:
         description: "So testar (nao envia nada)"
         type: boolean
         default: false
+      so_capa:
+        description: "So trocar a capa (do video ja enviado da pasta acima)"
+        type: boolean
+        default: false
+      video_id:
+        description: "Com 'so trocar a capa': ID de outro video do mesmo canal (opcional)"
+        required: false
+        default: ""
 
 permissions:
   contents: write   # para gravar o uploaded.json de volta no repositorio
@@ -47,6 +55,8 @@ jobs:
           YT_REFRESH_TOKEN_PT: ${{ secrets.YT_REFRESH_TOKEN_PT }}
           ONLY_FOLDER: ${{ github.event.inputs.pasta }}
           DRY_RUN: ${{ github.event.inputs.teste == 'true' && '1' || '0' }}
+          SO_CAPA: ${{ github.event.inputs.so_capa == 'true' && '1' || '0' }}
+          VIDEO_ID: ${{ github.event.inputs.video_id }}
         run: python scripts/upload_youtube.py
 
       - name: Marcar como enviado

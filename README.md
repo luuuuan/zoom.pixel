@@ -65,6 +65,8 @@ Também dá para rodar pelo botão **Actions → Postar no YouTube → Run workf
 
 Pastas que começam com `_` (como `_exemplo`) são ignoradas.
 
+**Trocar só a capa:** em Actions → Postar no YouTube → Run workflow, coloque a pasta do vídeo e marque **"So trocar a capa"**. Para trocar a capa de um vídeo que não foi enviado pelo GitHub, informe também o **video_id**. Lembre que, em Shorts, a capa personalizada aparece na busca, nas hashtags e na página do canal, mas não no feed principal de Shorts.
+
 ## ⚠️ Auditoria da API (importante)
 
 Enquanto o seu projeto do Google Cloud **não passar na auditoria do YouTube**, todo vídeo enviado pela API fica **travado como privado**, sem direito a recurso. Para pedir a auditoria, preencha o formulário **YouTube API Services – Audit and Quota Extension Form**: https://support.google.com/youtube/contact/yt_api_form

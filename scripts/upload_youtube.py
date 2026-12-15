@@ -19,6 +19,8 @@ Variaveis de ambiente (vem dos Secrets do GitHub):
   YT_REFRESH_TOKEN_PT   -> canal Zoom Pixel (portugues), opcional
   ONLY_FOLDER           -> opcional: envia so essa pasta (ex.: videos/meu-video)
   DRY_RUN=1             -> so mostra o que faria, sem enviar
+  SO_CAPA=1             -> so troca a capa do video ja enviado da pasta ONLY_FOLDER
+  VIDEO_ID              -> com SO_CAPA, troca a capa deste video (em vez do uploaded.json)
 """
 import json
 import os
@@ -143,23 +145,67 @@ def upload(yt, folder: Path, meta: dict) -> str:
     return response["id"]
 
 
-def set_thumbnail(yt, folder: Path, video_id: str) -> str:
+def set_thumbnail(yt, folder: Path, video_id: str, wait: bool = True) -> str:
+    """Aplica a capa. Em Shorts o YouTube so aceita depois que o video termina de processar,
+    entao espera um pouco e tenta de novo algumas vezes."""
     from googleapiclient.http import MediaFileUpload
 
+    found = None
     for name, mime in (("capa.png", "image/png"), ("capa.jpg", "image/jpeg"), ("capa.jpeg", "image/jpeg")):
-        p = folder / name
-        if p.exists():
-            if p.stat().st_size > 2 * 1024 * 1024:
-                return f"capa ignorada: {name} passa de 2 MB"
-            try:
-                yt.thumbnails().set(videoId=video_id, media_body=MediaFileUpload(str(p), mimetype=mime)).execute()
-                return f"capa {name} aplicada"
-            except Exception as e:
-                return f"capa NAO aplicada ({e}). Confira se o canal esta verificado em youtube.com/verify"
-    return "sem capa na pasta"
+        if (folder / name).exists():
+            found = (folder / name, mime)
+            break
+    if not found:
+        return "sem capa na pasta"
+    p, mime = found
+    if p.stat().st_size > 2 * 1024 * 1024:
+        return f"capa ignorada: {p.name} passa de 2 MB"
+    delays = [120, 90, 120, 180, 240] if wait else [0, 60, 120]
+    last = ""
+    for i, d in enumerate(delays):
+        if d:
+            print(f"   esperando {d}s o YouTube processar o video antes da capa ({i + 1}/{len(delays)})...")
+            time.sleep(d)
+        try:
+            yt.thumbnails().set(videoId=video_id, media_body=MediaFileUpload(str(p), mimetype=mime)).execute()
+            return f"capa {p.name} aplicada"
+        except Exception as e:
+            last = str(e)
+            if "permissions to upload and set custom" in last:
+                return "capa NAO aplicada: canal sem permissao para capa personalizada (verifique em youtube.com/verify)"
+    return f"capa NAO aplicada ({last})"
+
+
+def thumbnail_only() -> int:
+    """Modo SO_CAPA: reaplica a capa de uma pasta ja enviada (ou de um VIDEO_ID informado)."""
+    only = os.environ.get("ONLY_FOLDER", "").strip().strip("/")
+    if not only:
+        print("!! Para trocar so a capa, informe a pasta (ex.: videos/what-happens-inside/meu-video)")
+        return 1
+    folder = ROOT / only
+    meta = load_meta(folder)
+    vid = os.environ.get("VIDEO_ID", "").strip()
+    if not vid:
+        up = folder / "uploaded.json"
+        if not up.exists():
+            print("!! Essa pasta ainda nao foi enviada e nenhum VIDEO_ID foi informado")
+            return 1
+        vid = json.loads(up.read_text(encoding="utf-8"))["video_id"]
+    if os.environ.get("DRY_RUN") == "1":
+        print(f"-> trocaria a capa do video {vid} com a capa de {only}")
+        return 0
+    res = set_thumbnail(youtube_client(meta["channel"]), folder, vid, wait=False)
+    print(f"   {vid}: {res}")
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a", encoding="utf-8") as fh:
+            fh.write(f"- Capa do video https://www.youtube.com/watch?v={vid}: {res}\n")
+    return 0 if "aplicada" in res and "NAO" not in res else 1
 
 
 def main() -> int:
+    if os.environ.get("SO_CAPA") == "1":
+        return thumbnail_only()
     folders = pending_folders()
     if not folders:
         print("Nada novo para enviar.")
