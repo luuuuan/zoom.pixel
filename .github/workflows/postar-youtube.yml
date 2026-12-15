@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "videos/**/meta.json"
+      - "videos/**"
   # ou pelo botao "Run workflow" na aba Actions
   workflow_dispatch:
     inputs:

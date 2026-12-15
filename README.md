@@ -59,7 +59,7 @@ Em cada canal tem uma pasta `_exemplo` com um `meta.json` de modelo. Copie e aju
 
 O idioma já vem certo: inglês no What Happens Inside e português no Zoom Pixel. A categoria é sempre Ciência e Tecnologia.
 
-Dê commit e push. O workflow roda sozinho e o link aparece no resumo da execução, na aba **Actions**, e no `uploaded.json` da pasta.
+Dê commit e push. O workflow roda sozinho (para publicar de novo um vídeo, apague o `uploaded.json` da pasta e dê push) e o link aparece no resumo da execução, na aba **Actions**, e no `uploaded.json` da pasta.
 
 Também dá para rodar pelo botão **Actions → Postar no YouTube → Run workflow**, com a opção **"So testar"**, que mostra o que seria postado sem enviar nada.
 
