@@ -1,10 +1,14 @@
 """
 Sobe no YouTube cada pasta de videos/ que tenha meta.json e ainda nao tenha uploaded.json.
 
-Estrutura de cada pasta:
-  videos/<nome>/video.mp4      (obrigatorio)
-  videos/<nome>/meta.json      (obrigatorio: titulo, descricao, tags, canal...)
-  videos/<nome>/capa.png|jpg   (opcional: capa personalizada, ate 2 MB)
+O canal e definido pela pasta:
+  videos/what-happens-inside/<nome>/   -> canal What Happens Inside (ingles)
+  videos/zoom-pixel/<nome>/            -> canal Zoom Pixel (portugues)
+
+Dentro de cada pasta de video:
+  video.mp4      (obrigatorio)
+  meta.json      (obrigatorio: titulo, descricao, tags...)
+  capa.png|jpg   (opcional: capa personalizada, ate 2 MB)
 
 Depois do envio, o script grava videos/<nome>/uploaded.json com o ID e o link do video,
 para a mesma pasta nunca ser enviada duas vezes.
@@ -26,6 +30,8 @@ ROOT = Path(__file__).resolve().parent.parent
 VIDEOS = ROOT / "videos"
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
 TOKEN_ENV = {"en": "YT_REFRESH_TOKEN_EN", "pt": "YT_REFRESH_TOKEN_PT"}
+# pasta do canal -> (canal, idioma padrao)
+CHANNEL_DIRS = {"what-happens-inside": ("en", "en"), "zoom-pixel": ("pt", "pt-BR")}
 
 DEFAULTS = {
     "channel": "en",
@@ -41,7 +47,11 @@ DEFAULTS = {
 
 def load_meta(folder: Path) -> dict:
     meta = dict(DEFAULTS)
-    meta.update(json.loads((folder / "meta.json").read_text(encoding="utf-8")))
+    channel, lang = CHANNEL_DIRS[folder.parent.name]
+    meta["channel"], meta["language"] = channel, lang
+    data = json.loads((folder / "meta.json").read_text(encoding="utf-8"))
+    data.pop("channel", None)  # o canal vem sempre da pasta
+    meta.update(data)
     for key in ("title", "description"):
         if not str(meta.get(key, "")).strip():
             raise ValueError(f"{folder.name}: meta.json precisa de '{key}'")
@@ -55,7 +65,12 @@ def load_meta(folder: Path) -> dict:
 def pending_folders() -> list:
     only = os.environ.get("ONLY_FOLDER", "").strip().strip("/")
     folders = []
-    for f in sorted(VIDEOS.iterdir()) if VIDEOS.exists() else []:
+    candidates = []
+    for cdir in CHANNEL_DIRS:
+        base = VIDEOS / cdir
+        if base.exists():
+            candidates += sorted(base.iterdir())
+    for f in candidates:
         if not f.is_dir() or f.name.startswith(("_", ".")):
             continue
         if only and f.resolve() != (ROOT / only).resolve():
@@ -158,7 +173,7 @@ def main() -> int:
             print(f"!! {e}")
             failed += 1
             continue
-        print(f"-> {folder.name}: '{meta['title']}' no canal {meta['channel']} ({meta['privacy']})")
+        print(f"-> {folder.parent.name}/{folder.name}: '{meta['title']}' ({meta['privacy']})")
         if dry:
             continue
         try:

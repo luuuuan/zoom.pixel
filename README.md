@@ -34,20 +34,30 @@ No repositório: **Settings → Secrets and variables → Actions → New reposi
 
 ## 4. Postar um vídeo
 
-Crie uma pasta em `videos/` com:
+O **canal é escolhido pela pasta**:
 
 ```
-videos/what-happens-when-you-sneeze/
-  video.mp4
-  capa.png      (opcional, até 2 MB, de preferência 1280x720 ou maior)
-  meta.json
+videos/
+  what-happens-inside/        -> canal What Happens Inside (inglês)
+    what-happens-when-you-sneeze/
+      video.mp4
+      capa.png               (opcional, até 2 MB)
+      meta.json
+  zoom-pixel/                 -> canal Zoom Pixel (português)
+    o-que-acontece-quando-voce-espirra/
+      video.mp4
+      capa.png
+      meta.json
 ```
 
-Copie o `meta.json` de `videos/_exemplo/` e ajuste:
+Em cada canal tem uma pasta `_exemplo` com um `meta.json` de modelo. Copie e ajuste:
 
-- `channel`: `"en"` (What Happens Inside) ou `"pt"` (Zoom Pixel)
-- `privacy`: `"public"`, `"unlisted"` ou `"private"`
+- `title` e `description`: obrigatórios. O título pode ter até 100 caracteres.
+- `tags`: lista de palavras-chave.
+- `privacy`: `"public"`, `"unlisted"` ou `"private"`.
 - `publish_at`: para agendar, ex.: `"2026-12-16T15:00:00-03:00"` (o vídeo fica privado até essa hora). Use `null` para postar na hora.
+
+O idioma já vem certo: inglês no What Happens Inside e português no Zoom Pixel. A categoria é sempre Ciência e Tecnologia.
 
 Dê commit e push. O workflow roda sozinho e o link aparece no resumo da execução, na aba **Actions**, e no `uploaded.json` da pasta.
 

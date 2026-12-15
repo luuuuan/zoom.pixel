@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       pasta:
-        description: "So esta pasta (ex.: videos/what-happens-when-you-sneeze). Vazio = todas as pendentes"
+        description: "So esta pasta (ex.: videos/zoom-pixel/meu-video). Vazio = todas as pendentes"
         required: false
         default: ""
       teste:
@@ -54,7 +54,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add videos/*/uploaded.json 2>/dev/null || true
+          git add -A videos
           if ! git diff --cached --quiet; then
             git commit -m "Marca videos enviados ao YouTube [skip ci]"
             git push
