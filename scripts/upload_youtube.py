@@ -4,6 +4,7 @@ Sobe no YouTube cada pasta de videos/ que tenha meta.json e ainda nao tenha uplo
 O canal e definido pela pasta:
   videos/what-happens-inside/<nome>/   -> canal What Happens Inside (ingles)
   videos/zoom-pixel/<nome>/            -> canal Zoom Pixel (portugues)
+  videos/asked-and-answered/<nome>/    -> canal Asked and Answered (ingles, cortes)
 
 Dentro de cada pasta de video:
   video.mp4      (obrigatorio)
@@ -17,6 +18,7 @@ Variaveis de ambiente (vem dos Secrets do GitHub):
   YT_CLIENT_ID, YT_CLIENT_SECRET
   YT_REFRESH_TOKEN_EN   -> canal What Happens Inside (ingles)
   YT_REFRESH_TOKEN_PT   -> canal Zoom Pixel (portugues), opcional
+  YT_REFRESH_TOKEN_AA   -> canal Asked and Answered (ingles), opcional
   ONLY_FOLDER           -> opcional: envia so essa pasta (ex.: videos/meu-video)
   DRY_RUN=1             -> so mostra o que faria, sem enviar
   SO_CAPA=1             -> so troca a capa do video ja enviado da pasta ONLY_FOLDER
@@ -31,9 +33,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 VIDEOS = ROOT / "videos"
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
-TOKEN_ENV = {"en": "YT_REFRESH_TOKEN_EN", "pt": "YT_REFRESH_TOKEN_PT"}
+TOKEN_ENV = {"en": "YT_REFRESH_TOKEN_EN", "pt": "YT_REFRESH_TOKEN_PT", "aa": "YT_REFRESH_TOKEN_AA"}
 # pasta do canal -> (canal, idioma padrao)
-CHANNEL_DIRS = {"what-happens-inside": ("en", "en"), "zoom-pixel": ("pt", "pt-BR")}
+CHANNEL_DIRS = {
+    "what-happens-inside": ("en", "en"),
+    "zoom-pixel": ("pt", "pt-BR"),
+    "asked-and-answered": ("aa", "en"),
+}
+# categoria padrao por canal (o meta.json pode trocar com "category_id")
+CHANNEL_CATEGORY = {"aa": "24"}  # Entretenimento
 
 DEFAULTS = {
     "channel": "en",
@@ -51,6 +59,7 @@ def load_meta(folder: Path) -> dict:
     meta = dict(DEFAULTS)
     channel, lang = CHANNEL_DIRS[folder.parent.name]
     meta["channel"], meta["language"] = channel, lang
+    meta["category_id"] = CHANNEL_CATEGORY.get(channel, meta["category_id"])
     data = json.loads((folder / "meta.json").read_text(encoding="utf-8"))
     data.pop("channel", None)  # o canal vem sempre da pasta
     meta.update(data)
@@ -60,7 +69,7 @@ def load_meta(folder: Path) -> dict:
     if len(meta["title"]) > 100:
         raise ValueError(f"{folder.name}: o titulo passa de 100 caracteres")
     if meta["channel"] not in TOKEN_ENV:
-        raise ValueError(f"{folder.name}: 'channel' deve ser 'en' ou 'pt'")
+        raise ValueError(f"{folder.name}: canal desconhecido '{meta['channel']}'")
     return meta
 
 

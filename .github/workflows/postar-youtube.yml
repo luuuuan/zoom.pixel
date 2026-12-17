@@ -53,6 +53,7 @@ jobs:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN_EN: ${{ secrets.YT_REFRESH_TOKEN_EN }}
           YT_REFRESH_TOKEN_PT: ${{ secrets.YT_REFRESH_TOKEN_PT }}
+          YT_REFRESH_TOKEN_AA: ${{ secrets.YT_REFRESH_TOKEN_AA }}
           ONLY_FOLDER: ${{ github.event.inputs.pasta }}
           DRY_RUN: ${{ github.event.inputs.teste == 'true' && '1' || '0' }}
           SO_CAPA: ${{ github.event.inputs.so_capa == 'true' && '1' || '0' }}

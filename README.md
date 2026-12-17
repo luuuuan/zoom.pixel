@@ -19,7 +19,7 @@ pip install google-auth-oauthlib
 python scripts/gerar_token.py client_secret.json
 ```
 
-O navegador abre: entre com a conta e escolha o canal **What Happens Inside**. Copie o *refresh token* que aparece. Para o Zoom Pixel, rode de novo e escolha o Zoom Pixel.
+O navegador abre: entre com a conta e escolha o canal **What Happens Inside**. Copie o *refresh token* que aparece. Para o Zoom Pixel e o Asked and Answered, rode de novo e escolha o canal certo.
 
 ## 3. Secrets no GitHub
 
@@ -31,6 +31,7 @@ No repositório: **Settings → Secrets and variables → Actions → New reposi
 | `YT_CLIENT_SECRET` | o `client_secret` do client_secret.json |
 | `YT_REFRESH_TOKEN_EN` | token do What Happens Inside |
 | `YT_REFRESH_TOKEN_PT` | token do Zoom Pixel (opcional) |
+| `YT_REFRESH_TOKEN_AA` | token do Asked and Answered (opcional) |
 
 ## 4. Postar um vídeo
 
@@ -44,6 +45,7 @@ videos/
       capa.png               (opcional, até 2 MB)
       meta.json
   zoom-pixel/                 -> canal Zoom Pixel (português)
+  asked-and-answered/         -> canal Asked and Answered (inglês, cortes de campanha)
     o-que-acontece-quando-voce-espirra/
       video.mp4
       capa.png
@@ -57,7 +59,7 @@ Em cada canal tem uma pasta `_exemplo` com um `meta.json` de modelo. Copie e aju
 - `privacy`: `"public"`, `"unlisted"` ou `"private"`.
 - `publish_at`: para agendar, ex.: `"2026-12-16T15:00:00-03:00"` (o vídeo fica privado até essa hora). Use `null` para postar na hora.
 
-O idioma já vem certo: inglês no What Happens Inside e português no Zoom Pixel. A categoria é sempre Ciência e Tecnologia.
+O idioma já vem certo: inglês no What Happens Inside e no Asked and Answered, português no Zoom Pixel. A categoria é Ciência e Tecnologia, menos no Asked and Answered, que usa Entretenimento (dá para trocar com `"category_id"` no meta.json).
 
 Dê commit e push. O workflow roda sozinho (para publicar de novo um vídeo, apague o `uploaded.json` da pasta e dê push) e o link aparece no resumo da execução, na aba **Actions**, e no `uploaded.json` da pasta.
 
