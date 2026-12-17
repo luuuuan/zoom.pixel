@@ -1,0 +1,8 @@
+{
+  "video_id": "a5aiP8dTS9w",
+  "url": "https://www.youtube.com/watch?v=a5aiP8dTS9w",
+  "channel": "pt",
+  "privacy": "public",
+  "thumbnail": "capa NAO aplicada (<HttpError 429 when requesting https://youtube.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=a5aiP8dTS9w&alt=json&uploadType=media returned \"The user has uploaded too many thumbnails recently. Please try the request again later.\". Details: \"[{'message': 'The user has uploaded too many thumbnails recently. Please try the request again later.', 'domain': 'youtube.thumbnail', 'reason': 'uploadRateLimitExceeded'}]\">)",
+  "uploaded_at": "2026-12-17T12:55:29Z"
+}
