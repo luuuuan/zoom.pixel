@@ -1,7 +1,16 @@
-name: Estatisticas YouTube (teste)
+name: Estatisticas YouTube
 
 on:
   workflow_dispatch:
+    inputs:
+      canal:
+        description: "So um canal (en, pt ou aa). Vazio = todos"
+        required: false
+        default: ""
+      dias:
+        description: "Quantos dias para tras no YouTube Analytics"
+        required: false
+        default: "28"
   push:
     branches: [main]
     paths:
@@ -24,4 +33,6 @@ jobs:
           YT_REFRESH_TOKEN_EN: ${{ secrets.YT_REFRESH_TOKEN_EN }}
           YT_REFRESH_TOKEN_PT: ${{ secrets.YT_REFRESH_TOKEN_PT }}
           YT_REFRESH_TOKEN_AA: ${{ secrets.YT_REFRESH_TOKEN_AA }}
+          CANAL: ${{ github.event.inputs.canal }}
+          DIAS: ${{ github.event.inputs.dias }}
         run: python scripts/stats_youtube.py
