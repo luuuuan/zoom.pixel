@@ -5,7 +5,7 @@ Toda vez que você sobe uma pasta nova em `videos/`, o GitHub posta o vídeo no 
 ## 1. Google Cloud (uma vez só)
 
 1. Entre em https://console.cloud.google.com e crie um projeto (ex.: `postador-youtube`).
-2. Em **APIs e serviços → Biblioteca**, ative a **YouTube Data API v3**.
+2. Em **APIs e serviços → Biblioteca**, ative a **YouTube Data API v3** e a **YouTube Analytics API** (a segunda é para as estatísticas).
 3. Em **Tela de consentimento OAuth**:
    - Tipo **Externo**, preencha o nome do app e o seu e-mail.
    - Em **Usuários de teste**, adicione o e-mail da conta dos canais.
@@ -19,7 +19,9 @@ pip install google-auth-oauthlib
 python scripts/gerar_token.py client_secret.json
 ```
 
-O navegador abre: entre com a conta e escolha o canal **What Happens Inside**. Copie o *refresh token* que aparece. Para o Zoom Pixel e o Asked and Answered, rode de novo e escolha o canal certo.
+O navegador abre: entre com a conta e escolha o canal **What Happens Inside**. Na tela de permissões, **marque todas as caixas** (postar, ver os vídeos e ver o YouTube Analytics). Copie o *refresh token* que aparece. Para o Zoom Pixel e o Asked and Answered, rode de novo e escolha o canal certo.
+
+> Tokens gerados antes de 18/12/2026 só têm permissão para postar. Para o workflow **Estatisticas YouTube** funcionar, gere de novo e troque o secret do canal.
 
 ## 3. Secrets no GitHub
 
