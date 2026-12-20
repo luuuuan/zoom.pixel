@@ -62,6 +62,10 @@ def canal(ch):
             inter = int(s.get("likeCount", 0)) + int(s.get("commentCount", 0))
             videos.append({"id": v["id"], "titulo": v["snippet"]["title"], "publicado": v["snippet"]["publishedAt"],
                            "privacidade": v["status"]["privacyStatus"], "duracao": v["contentDetails"]["duration"],
+                           "bloqueio_regiao": v["contentDetails"].get("regionRestriction"),
+                           "status_upload": v["status"].get("uploadStatus"),
+                           "motivo_rejeicao": v["status"].get("rejectionReason") or v["status"].get("failureReason"),
+                           "licenciado": v["contentDetails"].get("licensedContent"),
                            "views": views, "curtidas": int(s.get("likeCount", 0)),
                            "comentarios": int(s.get("commentCount", 0)),
                            "engajamento_%": round(100 * inter / views, 2) if views else None})
